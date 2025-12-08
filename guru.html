@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guru Dashboard</title>
+  <style>
+    :root {
+      --accent: #f0a500;
+      --accent-hover: #d68f00;
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #2d2d2d;
+      --muted: #555;
+      --border: rgba(0, 0, 0, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      --locked: #ededed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2.5rem 1.5rem 2rem;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .page.loaded {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(245, 245, 245, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      z-index: 10;
+    }
+
+    .loading-bar {
+      width: min(420px, 90%);
+      height: 6px;
+      background: rgba(240, 165, 0, 0.25);
+      border-radius: 100px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loading-bar::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -35%;
+      width: 35%;
+      height: 100%;
+      background: var(--accent);
+      animation: slide 1.2s ease-in-out infinite;
+    }
+
+    @keyframes slide {
+      0% { left: -35%; }
+      50% { left: 65%; }
+      100% { left: 100%; }
+    }
+
+    header {
+      margin-bottom: 1.8rem;
+      text-align: left;
+    }
+
+    .title {
+      font-size: clamp(2.3rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .card-link {
+      display: block;
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #ecfbff, #fdfdfd);
+      border-radius: 22px;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      box-shadow:
+        8px 8px 18px rgba(0, 0, 0, 0.08),
+        -6px -6px 14px rgba(255, 255, 255, 0.75);
+      padding: 1.35rem 1.35rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 240px;
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      border-top: 6px solid transparent;
+    }
+
+    .card.expanded {
+      border-color: rgba(240, 165, 0, 0.5);
+      border-top-color: var(--accent);
+      box-shadow:
+        10px 12px 24px rgba(0, 0, 0, 0.12),
+        -8px -8px 18px rgba(255, 255, 255, 0.85);
+      background: linear-gradient(145deg, #f9fdff, #ffffff);
+    }
+
+    .card.clickable {
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow:
+        12px 14px 26px rgba(0, 0, 0, 0.12),
+        -9px -9px 20px rgba(255, 255, 255, 0.88);
+      border-color: rgba(240, 165, 0, 0.5);
+      background: linear-gradient(145deg, #f4fcff, #ffffff);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-align: center;
+      margin-top: 0.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    thead {
+      background: #fff7e1;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      font-size: 0.95rem;
+      color: #4a3c10;
+      letter-spacing: -0.01em;
+    }
+
+    tbody tr {
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    tbody tr:hover {
+      background: #fffaf0;
+      transform: translateY(-1px);
+    }
+
+    tbody td {
+      padding: 0.9rem 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #fff7e1;
+      color: #8b5a00;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .coming td {
+      background: var(--locked);
+      color: #666;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .coming .lock {
+      margin-right: 0.45rem;
+    }
+
+    .coming-soon {
+      background: #f2f2f2;
+      border-color: #e4e4e4;
+    }
+
+    .coming-soon .tag {
+      background: #e0e0e0;
+      color: #6a6a6a;
+    }
+
+    .coming-soon h2 {
+      color: #505050;
+    }
+
+    .clay-icon {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(240, 165, 0, 0.15));
+      color: #f0a500;
+      font-size: 2rem;
+      box-shadow:
+        6px 6px 14px rgba(0, 0, 0, 0.08),
+        -6px -6px 14px rgba(255, 255, 255, 0.8);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover .clay-icon {
+      transform: translateY(-2px);
+      box-shadow:
+        8px 8px 18px rgba(0, 0, 0, 0.1),
+        -7px -7px 16px rgba(255, 255, 255, 0.85);
+    }
+    .accordion-subtitle {
+      font-size: 0.95rem;
+      color: #5a5a5a;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .lapor-action:active {
+      transform: translateY(1px);
+    }
+
+    @media (max-width: 640px) {
+      thead { display: none; }
+
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+        width: 100%;
+      }
+
+      tbody tr {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        overflow: hidden;
+      }
+
+      tbody td {
+        border: none;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #333;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay" id="loading-overlay" aria-live="polite" aria-busy="true">
+    <div class="loading-bar"></div>
+    <div class="subtitle">Memuat halaman Guru...</div>
+  </div>
+
+  <div class="page" id="page">
+    <header>
+      <div class="title">Sembuatan</div>
+      <div class="subtitle">Dashboard Guru - rangkuman laporan dan konten mendatang</div>
+    </header>
+
+    <section class="grid">
+      <a class="card lapor-card card-link" href="lapor-guru.html" aria-label="Buka Lapor Siswa">
+        <div class="clay-icon" aria-hidden="true">✏️</div>
+        <h2>Lapor Siswa</h2>
+        <p class="accordion-subtitle">Catat laporan siswa bermasalah untuk tindak lanjut guru BK.</p>
+      </a>
+
+      <a class="card lapor-card card-link coming-soon" href="pertanyaan-coming-soon.html" aria-label="Coming Soon 1">
+        <div class="clay-icon" aria-hidden="true">💡</div>
+        <h2>Coming Soon <span class="tag">Segera</span></h2>
+        <p class="accordion-subtitle">Fitur baru akan hadir dengan pengalaman lebih kaya.</p>
+      </a>
+
+      <a class="card lapor-card card-link coming-soon" href="pertanyaan-coming-soon.html" aria-label="Coming Soon 2">
+        <div class="clay-icon" aria-hidden="true">📘</div>
+        <h2>Coming Soon <span class="tag">Segera</span></h2>
+        <p class="accordion-subtitle">Konten tambahan sedang dipersiapkan.</p>
+      </a>
+    </section>
+  </div>
+
+  <script>
+    const overlay = document.getElementById('loading-overlay');
+    const page = document.getElementById('page');
+    const links = document.querySelectorAll('.card-link');
+
+    function finishLoading() {
+      overlay.style.display = 'none';
+      page.classList.add('loaded');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(finishLoading, 700);
+    });
+
+    links.forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const target = link.getAttribute('href');
+        if (!target) return;
+        e.preventDefault();
+        overlay.style.display = 'flex';
+        setTimeout(() => {
+          window.location.href = target;
+        }, 400);
+      });
+    });
+  </script>
+</body>
+</html>

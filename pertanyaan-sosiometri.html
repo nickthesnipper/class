@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pertanyaan Sosiometri</title>
+  <!-- NEW: Font Awesome for input and button icons (with fallback helper) -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" id="fa-cdnjs" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --accent: #f0a500;
+      --accent-dark: #d68f00;
+      --muted: #6c7a89;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 14px 40px rgba(0,0,0,0.08);
+      --text: #1f2937;
+      --gradient: linear-gradient(135deg, #cfe5ff 0%, #fff1bf 100%);
+      --success: #22c55e;
+      --pill: rgba(255,255,255,0.7);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3rem;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--gradient);
+      min-height: 100vh;
+      color: var(--text);
+    }
+    .page { max-width: 960px; margin: 0 auto; }
+    .hero { padding-top: 4.5rem; margin-bottom: 1.4rem; }
+    .hero-inner { max-width: 1040px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+    .hero-icon-card { width: 84px; height: 84px; display: grid; place-items: center; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); font-size: 2rem; color: #0b1220; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .hero-icon-card:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 18px 45px rgba(0,0,0,0.12); }
+    .hero-title { margin: 0.2rem 0 0; font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; color: #0f172a; }
+    .hero-subtitle { margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.5; }
+    .hero-divider { width: 74px; height: 4px; background: linear-gradient(135deg, #4facfe, #f0a500); border-radius: 999px; margin-top: 0.3rem; }
+    .wizard-card { width: 100%; background: var(--card); border-radius: 22px; padding: 1.25rem 1.3rem 1.15rem; box-shadow: var(--shadow); border: 1px solid var(--border); text-align: left; }
+    .wizard-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-weight: 700; font-size: 0.93rem; margin-bottom: 0.75rem; }
+    .wizard-progress { width: 100%; height: 12px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-bottom: 0.85rem; }
+    .wizard-progress-fill { height: 100%; width: 0%; background: linear-gradient(135deg, #4facfe, #f0a500); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); transition: width 0.4s ease, background 0.4s ease; }
+    .wizard-stages { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0.65rem; font-weight: 700; font-size: 0.95rem; }
+    .wizard-stages.two-step { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .wizard-stage { display: inline-flex; align-items: center; gap: 0.45rem; color: #9ca3af; }
+    .wizard-stage .stage-icon { font-size: 1.1rem; }
+    .wizard-stage.active { color: #0f172a; }
+    .wizard-stage.complete { color: #166534; }
+    .cta-card { width: 100%; background: var(--card); border-radius: 20px; padding: 0.9rem; box-shadow: var(--shadow); border: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 0.75rem; }
+    .cta-btn { border: none; padding: 0.85rem 1rem; border-radius: 999px; font-weight: 800; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease; }
+    .cta-btn.primary { background: linear-gradient(135deg, #4facfe, #f0a500); color: #0b1220; box-shadow: 0 14px 38px rgba(0,0,0,0.12); }
+    .cta-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 18px 48px rgba(0,0,0,0.16); }
+    .cta-btn.secondary { background: #f3f4f6; color: #374151; box-shadow: 0 12px 28px rgba(0,0,0,0.08); }
+    .cta-btn.secondary:hover { transform: translateY(-1px); box-shadow: 0 16px 38px rgba(0,0,0,0.12); }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 1.6rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 18px 45px rgba(0,0,0,0.1); }
+    h1 { margin: 0 0 0.35rem; font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -0.02em; }
+    p.lead { color: var(--muted); margin-top: 0; }
+    .section-title { font-weight: 700; margin-bottom: 0.5rem; }
+    ol.guidelines { padding-left: 1.2rem; color: var(--text); }
+    ol.guidelines li { margin: 0.4rem 0; line-height: 1.55; }
+    /* NEW: consistent checkbox alignment for panduan step */
+    .guideline-check {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.55rem;
+      font-weight: 700;
+      margin: 0.75rem 0 0.35rem;
+    }
+    .guideline-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      align-self: center;
+    }
+    .guideline-check span {
+      display: inline-block;
+      line-height: 1.4;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 0.25rem; color: #374151; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.6px solid var(--border);
+      font-size: 1rem;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+      background: #fdfdfd;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(240,165,0,0.18); transform: translateY(-1px); }
+    .helper { color: var(--muted); font-size: 0.85rem; margin-top: 0.15rem; display: block; }
+    .error-text { color: #b91c1c; font-size: 0.85rem; margin-top: 0.2rem; display: none; }
+    .error-text.show { display: block; }
+    .form-banner { display: none; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 0.9rem; font-weight: 700; }
+    .form-banner.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecdd3; }
+    .form-banner.success { background: #ecfdf3; color: #15803d; border: 1px solid #bbf7d0; }
+    .form-banner.show { display: block; }
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; margin-top: 1rem; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 0.9rem 1.2rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      letter-spacing: 0.01em;
+    }
+    .btn-primary { background: linear-gradient(135deg, #f0a500, #f6c452); color: #fff; box-shadow: 0 12px 30px rgba(240,165,0,0.35); }
+    .btn-primary:hover { background: linear-gradient(135deg, #d68f00, #f0a500); transform: translateY(-1px); }
+    .btn:disabled { cursor: not-allowed; opacity: 0.6; box-shadow: none; transform: none; }
+    .btn-secondary { background: #eef2ff; color: #4338ca; box-shadow: 0 8px 20px rgba(67,56,202,0.12); }
+    .btn-secondary:hover { background: #e0e7ff; transform: translateY(-1px); }
+    .hidden { display: none; }
+    form .field { margin-bottom: 0.9rem; }
+    .question { margin-bottom: 0.95rem; }
+    .question p { margin: 0 0 0.35rem; font-weight: 600; }
+    textarea { resize: vertical; min-height: 120px; }
+    /* NEW: sticky icon + padded input row to keep placeholders left-aligned */
+    .field-row { display: flex; align-items: center; gap: 0.65rem; }
+    .field-row input,
+    .field-row select { padding-left: 16px; text-align: left; }
+    .field-icon {
+      position: sticky;
+      top: 0.25rem;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0.4rem;
+      border-radius: 12px;
+      background: #f3f4f6;
+      color: #0f172a;
+      font-size: 1.05rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .badge { background: rgba(240,165,0,0.15); color: #b45309; padding: 0.35rem 0.7rem; border-radius: 999px; font-weight: 700; font-size: 0.82rem; }
+    .tablist { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 0.65rem; margin-bottom: 0.9rem; }
+    .tab-pill {
+      border: 1px solid rgba(0,0,0,0.05);
+      background: var(--pill);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+      backdrop-filter: blur(6px);
+    }
+    .tab-pill:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(0,0,0,0.08); }
+    .tab-pill.active {
+      background: linear-gradient(135deg, #4facfe, #f0a500);
+      color: #0b1220;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+      transform: translateY(-1px) scale(1.01);
+    }
+    .tab-icon { font-size: 1.1rem; }
+    .chip-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.35rem; }
+    .chip { padding: 0.35rem 0.8rem; border-radius: 999px; background: #f3f4f6; font-weight: 700; color: #374151; font-size: 0.9rem; }
+    .chip.active { background: rgba(240,165,0,0.18); color: #b45309; }
+    .step-card { opacity: 0; transform: translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; }
+    .step-card.active { opacity: 1; transform: translateY(0); }
+    /* NEW: slide animations for transitioning between form and questions */
+    .slide-out { animation: slideOut 0.4s ease forwards; }
+    .slide-in { animation: slideIn 0.4s ease forwards; }
+    @keyframes slideOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    /* Popup */
+    #popup { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.35); visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0.3s ease; z-index: 30; backdrop-filter: blur(6px); }
+    #popup.show { visibility: visible; opacity: 1; }
+    .popup-card { position: relative; overflow: hidden; background: #fff; padding: 1.6rem 1.4rem 1.4rem; border-radius: 18px; width: min(380px, 92%); box-shadow: 0 24px 70px rgba(0,0,0,0.2); text-align: center; isolation: isolate; }
+    .popup-glow { position: absolute; inset: -30%; background: radial-gradient(circle at center, rgba(240,165,0,0.18), transparent 60%); z-index: -1; }
+    .popup-bar { width: 100%; height: 8px; background: rgba(34,197,94,0.18); border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }
+    .popup-bar span { display: block; height: 100%; width: 0; background: var(--success); transition: width 2s ease; }
+    .checkmark { font-size: 2.8rem; color: var(--success); margin-bottom: 0.35rem; opacity: 0; transform: scale(0.8); transition: opacity 0.25s ease 0.2s, transform 0.25s ease 0.2s; }
+    .popup-card.show .checkmark { opacity: 1; transform: scale(1); }
+    .popup-message { color: #374151; font-weight: 600; line-height: 1.4; margin: 0; }
+    /* Confetti */
+    #confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+    .confetti-piece { position: absolute; width: 10px; height: 18px; background: #f0a500; top: -20px; border-radius: 4px; opacity: 0.9; animation: fall 2.1s ease-out forwards, sway 2.1s ease-in-out infinite; }
+    @keyframes fall { to { transform: translateY(120vh); opacity: 1; } }
+    @keyframes sway { 0%{ translate: -10px 0; }50%{ translate: 10px 0; }100%{ translate: -10px 0; } }
+    @media (max-width: 720px) {
+      body { padding: 1.4rem 1rem 2rem; }
+      .tablist { grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); }
+      .actions { justify-content: stretch; }
+      .actions .btn { flex: 1 1 140px; justify-content: center; }
+      .field-row input,
+      .field-row select { padding-left: 18px; }
+      .field-icon { top: 0; }
+    }
+  </style>
+  <script>
+    // NEW: ensure Font Awesome loads in dev by retrying with a CORS-friendly fallback if needed
+    function ensureFontAwesome() {
+      const primary = document.getElementById('fa-cdnjs');
+      const checkLoaded = () => {
+        if (document.fonts && document.fonts.check('1em "Font Awesome 6 Free"')) return;
+        const fallback = document.createElement('link');
+        fallback.rel = 'stylesheet';
+        fallback.href = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css';
+        fallback.crossOrigin = 'anonymous';
+        fallback.referrerPolicy = 'no-referrer';
+        document.head.appendChild(fallback);
+      };
+      if (primary) {
+        primary.addEventListener('error', checkLoaded);
+        primary.addEventListener('load', checkLoaded);
+        setTimeout(checkLoaded, 1200);
+      }
+    }
+    ensureFontAwesome();
+  </script>
+</head>
+<body>
+  <div class="page">
+    <!-- NEW: Welcome card and data form stacked before questions -->
+    <section class="card welcome-card" id="welcome-card">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.6rem;">
+        <div class="hero-icon-card" aria-hidden="true">🤔</div>
+        <h1 class="hero-title" style="margin-bottom:0.15rem;">Selamat Datang di Tes Sosiometri</h1>
+        <p class="hero-subtitle" style="max-width:640px;">Tes ini membantu memetakan hubungan sosial siswa. Jawablah jujur agar pemetaan lebih akurat.</p>
+        <div class="hero-divider" aria-hidden="true"></div>
+        <!-- NEW: multi-step progress bar replaces the start button -->
+        <div class="wizard-card" aria-label="Progress pengisian">
+          <div class="wizard-top"><span id="progress-label">Langkah 1 dari 2</span><span id="progress-stage">Data Diri</span></div>
+          <div class="wizard-progress" aria-hidden="true"><div class="wizard-progress-fill" id="progress-fill"></div></div>
+          <div class="wizard-stages two-step" aria-hidden="true">
+            <div class="wizard-stage" id="stage-data"><span class="stage-icon">🗂️</span><span>Data Diri</span></div>
+            <div class="wizard-stage" id="stage-guideline"><span class="stage-icon">✅</span><span>Panduan Pengerjaan</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card step-card active" id="identity-card">
+      <form id="identity-form" novalidate>
+        <div class="form-body">
+          <h2 class="section-title">Data Diri</h2>
+          <div class="form-banner error" id="identity-error">Harap lengkapi data diri dengan benar.</div>
+          <div class="form-banner success" id="identity-success">Form Submitted! Proceed to Test</div>
+          <div class="fields-column">
+            <div class="field">
+              <label for="nama">Nama Lengkap</label>
+              <div class="field-row">
+                <span class="field-icon" aria-hidden="true">👤</span>
+                <input type="text" id="nama" name="nama" required pattern="^[A-Za-zÀ-ÿ'\\s.-]+$" placeholder="Nama Lengkap">
+              </div>
+              <small class="helper">Contoh: Andi Wijaya</small>
+              <small class="error-text" id="error-nama">Please enter your full name</small>
+            </div>
+            <div class="field">
+              <label for="usia">Umur</label>
+              <div class="field-row">
+                <span class="field-icon" aria-hidden="true">📅</span>
+                <input type="number" id="usia" name="usia" min="5" max="25" required placeholder="Umur">
+              </div>
+              <small class="helper">Gunakan angka tanpa satuan.</small>
+              <small class="error-text" id="error-usia">Please enter a valid age</small>
+            </div>
+            <div class="field">
+              <label for="kelas">Kelas</label>
+              <div class="field-row">
+                <span class="field-icon" aria-hidden="true">🏫</span>
+                <select id="kelas" name="kelas" required>
+                  <option value="" disabled selected>Pilih Kelas</option>
+                  <option>X-1</option><option>X-2</option>
+                  <option>XI-1</option><option>XI-2</option>
+                  <option>XII-1</option><option>XII-2</option>
+                </select>
+              </div>
+              <small class="helper">Pilih kelas sesuai saat ini.</small>
+              <small class="error-text" id="error-kelas">Please select your class</small>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <div class="field-row">
+                <span class="field-icon" aria-hidden="true">📧</span>
+                <input type="email" id="email" name="email" required placeholder="Email">
+              </div>
+              <small class="helper">Gunakan email aktif.</small>
+              <small class="error-text" id="error-email">Please enter a valid email</small>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" id="identity-submit" type="submit" disabled><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Mulai Pertanyaan</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- NEW: Panduan Pengerjaan step with confirmation checkbox -->
+    <section class="card step-card hidden" id="guideline-card">
+      <h2 class="section-title">Panduan Pengerjaan</h2>
+      <p class="lead" style="margin-top:0">Baca dan setujui panduan sebelum melanjutkan ke pertanyaan.</p>
+      <ol class="guidelines">
+        <li>Isi dengan jujur sesuai keadaan diri sendiri tanpa tekanan.</li>
+        <li>Kerjakan mandiri tanpa bantuan orang lain.</li>
+        <li>Pastikan perangkat dan koneksi stabil sebelum memulai.</li>
+      </ol>
+      <label class="guideline-check">
+        <input type="checkbox" id="guideline-check" aria-describedby="guideline-help">
+        <span>Saya telah membaca dan siap mengisi.</span>
+      </label>
+      <small id="guideline-help" class="helper">Centang untuk membuka pertanyaan.</small>
+      <div class="actions" style="justify-content:flex-end; margin-top:1rem;">
+        <button class="btn btn-primary" id="guideline-continue" type="button" disabled><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Lanjut ke Pertanyaan</button>
+      </div>
+    </section>
+
+    <section class="card step-card hidden" id="question-card">
+      <div class="header-row" style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <div>
+          <h2 class="section-title" style="margin:0">Pertanyaan Sosiometri</h2>
+          <p class="lead" style="margin:0">Jawab singkat dan jelas.</p>
+        </div>
+        <span class="badge" id="identity-summary">Siswa</span>
+      </div>
+      <form id="question-form">
+        <div class="question">
+          <p>Teman yang mempengaruhi dan mengubah opini rekan nya adalah :</p>
+          <input type="text" name="q1" required>
+          <small class="helper">Sebutkan nama teman.</small>
+        </div>
+        <div class="question">
+          <p>Teman yang sering mempunyai perbedaan pendapat paling tajam dengan rekan kerja lainya terutama pada saat diskusi adalah :</p>
+          <input type="text" name="q2" required>
+          <small class="helper">Masukkan satu nama utama.</small>
+        </div>
+        <div class="question">
+          <p>Teman yang selalu siap membantu dan memberi dukungan adalah :</p>
+          <input type="text" name="q3" required>
+        </div>
+        <div class="question">
+          <p>Teman yang sering berusaha menjadi pusat perhatian rekan lain adalah :</p>
+          <input type="text" name="q4" required>
+        </div>
+        <div class="question">
+          <p>Teman yang sering mendominasi pembicaraan pada saat diskusi adalah :</p>
+          <input type="text" name="q5" required>
+        </div>
+        <div class="question">
+          <p>Teman yang cenderung menarik diri / pasif dalam kegiatan rapat dan / diskusi adalah :</p>
+          <input type="text" name="q6" required>
+        </div>
+        <div class="question">
+          <p>Teman yang paling menyenankan untuk diajak kerja sama adalah :</p>
+          <input type="text" name="q7" required>
+        </div>
+        <div class="question">
+          <p>Teman yang paling sedikit diajak bicara adalah :</p>
+          <input type="text" name="q8" required>
+        </div>
+        <div class="question">
+          <p>Teman yang sering dipilih untuk diajak kerja sama adalah :</p>
+          <input type="text" name="q9" required>
+        </div>
+        <div class="question">
+          <p>Teman yang paling banyak ide untuk menemukan pemecahan masalah adalah :</p>
+          <input type="text" name="q10" required>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary" type="button" id="back-to-identity">Kembali</button>
+          <button class="btn btn-primary" type="submit">Kirim Jawaban</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="popup" aria-live="polite">
+    <div class="popup-card" role="status">
+      <div class="popup-glow" aria-hidden="true"></div>
+      <div class="popup-bar"><span id="popup-bar-fill"></span></div>
+      <div class="checkmark" aria-hidden="true">✓</div>
+      <p class="popup-message">Pesan berhasil terkirim dan akan diperiksa oleh guru BK.</p>
+    </div>
+  </div>
+  <div id="confetti" aria-hidden="true"></div>
+
+  <script>
+    const identityForm = document.getElementById('identity-form');
+    const questionForm = document.getElementById('question-form');
+    const backToIdentity = document.getElementById('back-to-identity');
+    const identitySummary = document.getElementById('identity-summary');
+    const popup = document.getElementById('popup');
+    const popupBar = document.getElementById('popup-bar-fill');
+    const popupCard = document.querySelector('.popup-card');
+    const confettiLayer = document.getElementById('confetti');
+    const nameInput = document.getElementById('nama');
+    const ageInput = document.getElementById('usia');
+    const classSelect = document.getElementById('kelas');
+    const emailInput = document.getElementById('email');
+    const submitBtn = document.getElementById('identity-submit');
+    const errorBanner = document.getElementById('identity-error');
+    const successBanner = document.getElementById('identity-success');
+    const guidelineCard = document.getElementById('guideline-card');
+    const guidelineCheck = document.getElementById('guideline-check');
+    const guidelineContinue = document.getElementById('guideline-continue');
+    const progressFill = document.getElementById('progress-fill');
+    const progressLabel = document.getElementById('progress-label');
+    const progressStage = document.getElementById('progress-stage');
+    const stageData = document.getElementById('stage-data');
+    const stageGuideline = document.getElementById('stage-guideline');
+
+    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec'; // TODO: ganti dengan URL Apps Script Anda
+
+    const identityCard = document.getElementById('identity-card');
+    const questionCard = document.getElementById('question-card');
+    let identityData = { nama: '', usia: '', kelas: '', email: '' };
+    const touched = { nama: false, usia: false, kelas: false, email: false };
+    let currentStep = 0;
+
+    // NEW: simple two-step progress (Data Diri -> Panduan)
+    function updateProgress(step) {
+      currentStep = step;
+      const percent = step <= 0 ? 0 : step === 1 ? 50 : 100;
+      progressFill.style.width = `${percent}%`;
+      progressFill.style.background = step >= 2 ? 'linear-gradient(135deg, #22c55e, #16a34a)' : 'linear-gradient(135deg, #4facfe, #f0a500)';
+      progressLabel.textContent = step >= 2 ? 'Langkah 2 dari 2' : 'Langkah 1 dari 2';
+      progressStage.textContent = step >= 2 ? 'Panduan Pengerjaan' : 'Data Diri';
+      stageData.classList.toggle('active', step >= 1);
+      stageData.classList.toggle('complete', step >= 2);
+      stageGuideline.classList.toggle('active', step >= 2);
+      stageGuideline.classList.toggle('complete', step >= 2);
+    }
+
+    // NEW: helpers to step through identity -> panduan -> questions
+    const showGuideline = () => {
+      identityCard.classList.add('slide-out');
+      guidelineCard.classList.remove('hidden');
+      requestAnimationFrame(() => guidelineCard.classList.add('active', 'slide-in'));
+      setTimeout(() => {
+        identityCard.classList.add('hidden');
+        identityCard.classList.remove('slide-out');
+        guidelineCard.classList.remove('slide-in');
+      }, 400);
+      updateProgress(1);
+      guidelineCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const showQuestions = () => {
+      guidelineCard.classList.add('slide-out');
+      questionCard.classList.remove('hidden');
+      requestAnimationFrame(() => questionCard.classList.add('active', 'slide-in'));
+      setTimeout(() => {
+        guidelineCard.classList.add('hidden');
+        guidelineCard.classList.remove('slide-out');
+        questionCard.classList.remove('slide-in');
+      }, 400);
+      updateProgress(2);
+      questionCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const hideQuestions = () => {
+      questionCard.classList.remove('active');
+      questionCard.classList.add('hidden');
+      guidelineCard.classList.remove('hidden');
+      guidelineCard.classList.add('active');
+      updateProgress(1);
+      guidelineCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    function setError(id, message) {
+      const el = document.getElementById(`error-${id}`);
+      if (!el) return;
+      if (message) {
+        el.textContent = message;
+        el.classList.add('show');
+      } else {
+        el.textContent = '';
+        el.classList.remove('show');
+      }
+    }
+
+    function validateIdentity(showMessages = false) {
+      let valid = true;
+      const nameVal = nameInput.value.trim();
+      const ageVal = Number(ageInput.value.trim());
+      const classVal = classSelect.value;
+      const emailVal = emailInput.value.trim();
+
+      const shouldShow = (field) => showMessages || touched[field];
+
+      if (!nameVal) {
+        valid = false;
+        if (shouldShow('nama')) setError('nama', 'Please enter your full name');
+      } else if (!/^[A-Za-zÀ-ÿ'\s.-]+$/.test(nameVal)) {
+        valid = false;
+        if (shouldShow('nama')) setError('nama', 'Nama hanya boleh berisi huruf');
+      } else {
+        setError('nama', '');
+      }
+
+      if (!ageVal || ageVal < 5 || ageVal > 25) {
+        valid = false;
+        if (shouldShow('usia')) setError('usia', 'Please enter a valid age');
+      } else {
+        setError('usia', '');
+      }
+
+      if (!classVal) {
+        valid = false;
+        if (shouldShow('kelas')) setError('kelas', 'Please select your class');
+      } else {
+        setError('kelas', '');
+      }
+
+      if (!emailVal) {
+        valid = false;
+        if (shouldShow('email')) setError('email', 'Please enter a valid email');
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        valid = false;
+        if (shouldShow('email')) setError('email', 'Format email tidak valid');
+      } else {
+        setError('email', '');
+      }
+
+      submitBtn.disabled = !valid;
+      if (!showMessages) errorBanner.classList.remove('show');
+      return valid;
+    }
+
+    [nameInput, ageInput, classSelect, emailInput].forEach((field) => {
+      field.addEventListener('input', () => validateIdentity(false));
+      field.addEventListener('change', () => validateIdentity(false));
+      field.addEventListener('blur', () => { touched[field.id] = true; validateIdentity(false); });
+    });
+
+    validateIdentity(false);
+    updateProgress(0);
+
+    identityForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const valid = validateIdentity(true);
+      if (!valid) {
+        errorBanner.classList.add('show');
+        successBanner.classList.remove('show');
+        return;
+      }
+      errorBanner.classList.remove('show');
+      successBanner.classList.add('show');
+      setTimeout(() => successBanner.classList.remove('show'), 2000);
+      identityData = {
+        nama: nameInput.value.trim(),
+        usia: ageInput.value.trim(),
+        kelas: classSelect.value,
+        email: emailInput.value.trim()
+      };
+      identitySummary.textContent = `${identityData.nama || 'Siswa'} • ${identityData.kelas || '-'} • ${identityData.usia || '-'} th`;
+      showGuideline();
+    });
+
+    guidelineCheck.addEventListener('change', (e) => {
+      const checked = e.target.checked;
+      guidelineContinue.disabled = !checked;
+      updateProgress(checked ? 2 : 1);
+    });
+
+    guidelineContinue.addEventListener('click', () => {
+      if (guidelineCheck.checked) {
+        showQuestions();
+      }
+    });
+
+    backToIdentity.addEventListener('click', () => {
+      hideQuestions();
+    });
+
+    questionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(questionForm);
+      const responses = {};
+      formData.forEach((value, key) => { responses[key] = value.trim(); });
+
+      const payload = {
+        tipe: 'Sosiometri',
+        ...identityData,
+        jawaban: responses,
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        showPopup();
+        await fetch(GOOGLE_APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        setTimeout(() => {
+          hidePopup();
+          window.location.href = 'murid.html';
+        }, 2000);
+        questionForm.reset();
+      } catch (err) {
+        hidePopup();
+        alert('Pengiriman gagal. Silakan coba lagi atau periksa koneksi.');
+      }
+    });
+
+    function showPopup() {
+      popup.classList.add('show');
+      popupBar.style.width = '0%';
+      popupCard.classList.remove('show');
+      requestAnimationFrame(() => {
+        popupCard.classList.add('show');
+        popupBar.style.width = '100%';
+      });
+      launchConfetti();
+    }
+
+    function hidePopup() {
+      popup.classList.remove('show');
+      confettiLayer.innerHTML = '';
+    }
+
+    function launchConfetti() {
+      confettiLayer.innerHTML = '';
+      const colors = ['#f0a500', '#4facfe', '#38bdf8', '#facc15', '#34d399'];
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        const size = Math.random() * 6 + 8;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * 1.5}px`;
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 0.2}s`;
+        piece.style.animationDuration = `${1.8 + Math.random() * 0.8}s`;
+        piece.style.opacity = 0.75 + Math.random() * 0.25;
+        confettiLayer.appendChild(piece);
+      }
+      setTimeout(() => { confettiLayer.innerHTML = ''; }, 2300);
+    }
+  </script>
+</body>
+</html>
